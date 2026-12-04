@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - cxx-qt-build defines `QT_NO_DEBUG` in release builds, as `is_debug` took every build for a debug build, which kept `Q_ASSERT` active in release builds and warned about debug builds of dynamic QML plugins under MSVC in release builds as well
 - qt-build-utils runs qmltyperegistrar before qmlcachegen, which read the `plugin.qmltypes` of the previous build (or none on a clean build), so ahead-of-time compiled QML could call the wrong method of a QObject whose signals or methods had changed and crash
 - qt-build-utils resolves the moc output directory on Unix, so moc output for a header outside `OUT_DIR` now builds when the target directory is a symlink
+- qt-build-utils only removes `LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH` and `DYLD_FRAMEWORK_PATH` instead of clearing the whole environment when running Qt tools, as an empty environment made the license-checking moc wrapper of commercial Qt on Windows wait about 30 seconds per call for the Qt License Service
 
 ### Removed
 

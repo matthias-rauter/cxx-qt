@@ -5,7 +5,10 @@
 
 use std::{path::PathBuf, process::Command};
 
-use crate::{utils, QtInstallation, QtTool};
+use crate::{
+    utils::{self, CommandExt},
+    QtInstallation, QtTool,
+};
 
 /// Arguments for [QtToolQtPaths::query]
 #[derive(Default)]
@@ -77,9 +80,7 @@ impl QtToolQtPaths {
         // Run the qtpaths command and trim the output
         let output = Command::new(&self.executable)
             .args(args)
-            // Binaries should work without environment and this prevents
-            // LD_LIBRARY_PATH from causing different Qt version clashes
-            .env_clear()
+            .remove_library_paths()
             // NOTE: Qt 5 will fail as there is no -query parameter
             .output()
             .ok()?

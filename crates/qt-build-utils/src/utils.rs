@@ -5,6 +5,19 @@
 
 use std::{path::Path, process::Command};
 
+pub(crate) trait CommandExt {
+    /// Remove the variables that would make a Qt tool load the libraries of another Qt version
+    fn remove_library_paths(&mut self) -> &mut Self;
+}
+
+impl CommandExt for Command {
+    fn remove_library_paths(&mut self) -> &mut Self {
+        self.env_remove("LD_LIBRARY_PATH")
+            .env_remove("DYLD_LIBRARY_PATH")
+            .env_remove("DYLD_FRAMEWORK_PATH")
+    }
+}
+
 /// Ensure that the given executable runs
 ///
 /// This allows for raising errors that point to linker failures
@@ -12,9 +25,7 @@ use std::{path::Path, process::Command};
 pub(crate) fn check_executable_help(executable: &Path) -> anyhow::Result<()> {
     let output = Command::new(executable)
         .arg("--help")
-        // Binaries should work without environment and this prevents
-        // LD_LIBRARY_PATH from causing different Qt version clashes
-        .env_clear()
+        .remove_library_paths()
         .output()
         .map_err(|err| {
             anyhow::anyhow!(
