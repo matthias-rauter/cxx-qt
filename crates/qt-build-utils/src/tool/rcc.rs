@@ -3,7 +3,10 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-use crate::{utils, Initializer, QtInstallation, QtTool};
+use crate::{
+    utils::{self, CommandExt},
+    Initializer, QtInstallation, QtTool,
+};
 
 use semver::Version;
 use std::{
@@ -81,9 +84,7 @@ impl QtToolRcc {
         args.extend(self.custom_args.iter().cloned());
 
         let mut command = Command::new(&self.executable);
-        // Binaries should work without environment and this prevents
-        // LD_LIBRARY_PATH from causing different Qt version clashes
-        command.env_clear();
+        command.remove_library_paths();
         // rcc writes the modification time of each file into the resources, unless one of these
         // fixes the time for a reproducible build
         for variable in SOURCE_DATE_VARIABLES {
@@ -125,9 +126,7 @@ impl QtToolRcc {
         let input_path = input_file.as_ref();
         let cmd_list = Command::new(&self.executable)
             .args(["--list", input_path.to_str().unwrap()])
-            // Binaries should work without environment and this prevents
-            // LD_LIBRARY_PATH from causing different Qt version clashes
-            .env_clear()
+            .remove_library_paths()
             .output()
             .unwrap_or_else(|_| panic!("rcc --list failed for {}", input_path.display()));
 

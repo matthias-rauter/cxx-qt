@@ -3,7 +3,10 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-use crate::{utils, QmlUri, QtInstallation, QtTool};
+use crate::{
+    utils::{self, CommandExt},
+    QmlUri, QtInstallation, QtTool,
+};
 
 use std::{
     path::{Path, PathBuf},
@@ -136,9 +139,7 @@ impl QtToolMoc {
             .arg(output_path.to_str().unwrap())
             .arg("--output-json");
         let cmd = cmd
-            // Binaries should work without environment and this prevents
-            // LD_LIBRARY_PATH from causing different Qt version clashes
-            .env_clear()
+            .remove_library_paths()
             .output()
             .unwrap_or_else(|_| panic!("moc failed for {}", input_path.display()));
 

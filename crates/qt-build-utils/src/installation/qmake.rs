@@ -8,7 +8,7 @@ use std::{
     cell::RefCell, collections::HashMap, env, io::ErrorKind, path::PathBuf, process::Command,
 };
 
-use crate::{QtBuildError, QtInstallation, QtTool};
+use crate::{utils::CommandExt, QtBuildError, QtInstallation, QtTool};
 
 /// A implementation of [QtInstallation] using qmake
 pub struct QtInstallationQMake {
@@ -118,9 +118,7 @@ impl TryFrom<PathBuf> for QtInstallationQMake {
         // Attempt to read the QT_VERSION from qmake
         let qmake_version = match Command::new(&qmake_path)
             .args(["-query", "QT_VERSION"])
-            // Binaries should work without environment and this prevents
-            // LD_LIBRARY_PATH from causing different Qt version clashes
-            .env_clear()
+            .remove_library_paths()
             .output()
         {
             Err(e) if e.kind() == ErrorKind::NotFound => Err(QtBuildError::QtMissing),
@@ -214,9 +212,7 @@ impl QtInstallationQMake {
         String::from_utf8_lossy(
             &Command::new(&self.qmake_path)
                 .args(["-query", var_name])
-                // Binaries should work without environment and this prevents
-                // LD_LIBRARY_PATH from causing different Qt version clashes
-                .env_clear()
+                .remove_library_paths()
                 .output()
                 .unwrap()
                 .stdout,
@@ -275,9 +271,7 @@ impl QtInstallationQMake {
             let executable_path = PathBuf::from(self.qmake_query(qmake_query_var)).join(tool_name);
             let test_output = Command::new(&executable_path)
                 .args(["-help"])
-                // Binaries should work without environment and this prevents
-                // LD_LIBRARY_PATH from causing different Qt version clashes
-                .env_clear()
+                .remove_library_paths()
                 .output();
             match test_output {
                 Err(_err) => {
